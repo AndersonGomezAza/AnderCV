@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import {
   upsertExperience,
@@ -13,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent } from "@/components/ui/card";
+import { Stagger, StaggerItem, EASE_OUT } from "@/components/motion";
 import { ChevronUp, ChevronDown, Pencil, Trash2, Plus } from "lucide-react";
 import type { Profile } from "@/lib/data";
 
@@ -22,59 +24,95 @@ export function ExperienceSection({ experiences }: { experiences: Experience[] }
   const [editingId, setEditingId] = useState<string | null>(null);
 
   return (
-    <div className="space-y-4">
+    <Stagger className="space-y-4">
       {experiences.map((exp, index) => (
-        <Card key={exp.id}>
-          <CardContent className="py-4">
-            {editingId === exp.id ? (
-              <ExperienceForm
-                experience={exp}
-                onDone={() => setEditingId(null)}
-              />
-            ) : (
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="font-medium">
-                    {exp.role} · {exp.company}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {exp.location} · {exp.startDate} —{" "}
-                    {exp.current ? "Actualidad" : exp.endDate}
-                  </p>
-                  {exp.bullets.length > 0 && (
-                    <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-                      {exp.bullets.map((b, i) => (
-                        <li key={i}>{b}</li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-                <ItemActions
-                  id={exp.id}
-                  index={index}
-                  total={experiences.length}
-                  onEdit={() => setEditingId(exp.id)}
-                  onDelete={() => deleteExperience(exp.id)}
-                  onMove={(dir) => moveExperience(exp.id, dir)}
-                />
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        <StaggerItem key={exp.id}>
+          <Card className="shadow-soft transition-shadow duration-200 hover:shadow-soft-lg">
+            <CardContent className="py-4">
+              <AnimatePresence mode="wait" initial={false}>
+                {editingId === exp.id ? (
+                  <motion.div
+                    key="form"
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2, ease: EASE_OUT }}
+                  >
+                    <ExperienceForm
+                      experience={exp}
+                      onDone={() => setEditingId(null)}
+                    />
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="view"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2, ease: EASE_OUT }}
+                    className="flex items-start justify-between gap-4"
+                  >
+                    <div>
+                      <p className="font-medium">
+                        {exp.role} <span className="text-muted-foreground">·</span>{" "}
+                        {exp.company}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {exp.location} · {exp.startDate} —{" "}
+                        {exp.current ? (
+                          <span className="font-medium text-primary">Actualidad</span>
+                        ) : (
+                          exp.endDate
+                        )}
+                      </p>
+                      {exp.bullets.length > 0 && (
+                        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                          {exp.bullets.map((b, i) => (
+                            <li key={i}>{b}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                    <ItemActions
+                      id={exp.id}
+                      index={index}
+                      total={experiences.length}
+                      onEdit={() => setEditingId(exp.id)}
+                      onDelete={() => deleteExperience(exp.id)}
+                      onMove={(dir) => moveExperience(exp.id, dir)}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </CardContent>
+          </Card>
+        </StaggerItem>
       ))}
 
-      {editingId === "new" ? (
-        <Card>
-          <CardContent className="py-4">
-            <ExperienceForm onDone={() => setEditingId(null)} />
-          </CardContent>
-        </Card>
-      ) : (
-        <Button variant="outline" onClick={() => setEditingId("new")}>
-          <Plus className="size-4" /> Agregar experiencia
-        </Button>
-      )}
-    </div>
+      <AnimatePresence mode="wait" initial={false}>
+        {editingId === "new" ? (
+          <motion.div
+            key="new-form"
+            initial={{ opacity: 0, y: -6, height: 0 }}
+            animate={{ opacity: 1, y: 0, height: "auto" }}
+            exit={{ opacity: 0, y: -6, height: 0 }}
+            transition={{ duration: 0.25, ease: EASE_OUT }}
+          >
+            <Card className="shadow-soft">
+              <CardContent className="py-4">
+                <ExperienceForm onDone={() => setEditingId(null)} />
+              </CardContent>
+            </Card>
+          </motion.div>
+        ) : (
+          <motion.div key="add-button" exit={{ opacity: 0 }}>
+            <Button variant="outline" onClick={() => setEditingId("new")}>
+              <Plus className="size-4" /> Agregar experiencia
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </Stagger>
   );
 }
 
@@ -186,7 +224,7 @@ export function ItemActions({
   const [, startTransition] = useTransition();
 
   return (
-    <div className="flex shrink-0 items-center gap-1">
+    <div className="flex shrink-0 items-center gap-0.5">
       <Button
         type="button"
         size="icon"
@@ -205,13 +243,20 @@ export function ItemActions({
       >
         <ChevronDown className="size-4" />
       </Button>
-      <Button type="button" size="icon" variant="ghost" onClick={onEdit}>
+      <Button
+        type="button"
+        size="icon"
+        variant="ghost"
+        className="hover:bg-accent hover:text-accent-foreground"
+        onClick={onEdit}
+      >
         <Pencil className="size-4" />
       </Button>
       <Button
         type="button"
         size="icon"
         variant="ghost"
+        className="hover:bg-destructive/10"
         onClick={() => {
           if (confirm("¿Eliminar este elemento?")) {
             startTransition(() => onDelete());

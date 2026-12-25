@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
 
 export function NewJobForm() {
   const [pending, startTransition] = useTransition();
@@ -48,7 +49,13 @@ export function NewJobForm() {
         />
       </div>
       <Button type="submit" disabled={pending}>
-        {pending ? "Guardando..." : "Guardar oferta"}
+        {pending ? (
+          "Guardando..."
+        ) : (
+          <>
+            <Plus className="size-4" /> Guardar oferta
+          </>
+        )}
       </Button>
     </form>
   );

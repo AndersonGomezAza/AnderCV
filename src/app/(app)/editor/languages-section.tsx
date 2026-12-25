@@ -1,13 +1,15 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import { upsertLanguage, deleteLanguage } from "@/app/actions/cv";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Stagger, StaggerItem, EASE_OUT } from "@/components/motion";
+import { Plus, Pencil, Trash2, Languages as LanguagesIcon } from "lucide-react";
 import type { Profile } from "@/lib/data";
 
 type Language = Profile["languages"][number];
@@ -17,58 +19,96 @@ export function LanguagesSection({ languages }: { languages: Language[] }) {
   const [, startTransition] = useTransition();
 
   return (
-    <div className="space-y-4">
+    <Stagger className="space-y-4">
       {languages.map((lang) => (
-        <Card key={lang.id}>
-          <CardContent className="py-4">
-            {editingId === lang.id ? (
-              <LanguageForm language={lang} onDone={() => setEditingId(null)} />
-            ) : (
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <p className="font-medium">{lang.name}</p>
-                  <p className="text-sm text-muted-foreground">{lang.level}</p>
-                </div>
-                <div className="flex shrink-0 items-center gap-1">
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    onClick={() => setEditingId(lang.id)}
+        <StaggerItem key={lang.id}>
+          <Card className="shadow-soft transition-shadow duration-200 hover:shadow-soft-lg">
+            <CardContent className="py-4">
+              <AnimatePresence mode="wait" initial={false}>
+                {editingId === lang.id ? (
+                  <motion.div
+                    key="form"
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2, ease: EASE_OUT }}
                   >
-                    <Pencil className="size-4" />
-                  </Button>
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    onClick={() => {
-                      if (confirm("¿Eliminar este idioma?")) {
-                        startTransition(() => deleteLanguage(lang.id));
-                      }
-                    }}
+                    <LanguageForm language={lang} onDone={() => setEditingId(null)} />
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="view"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2, ease: EASE_OUT }}
+                    className="flex items-center justify-between gap-4"
                   >
-                    <Trash2 className="size-4 text-destructive" />
-                  </Button>
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                    <div className="flex items-center gap-3">
+                      <span className="flex size-8 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+                        <LanguagesIcon className="size-4" />
+                      </span>
+                      <div>
+                        <p className="font-medium">{lang.name}</p>
+                        <p className="text-sm text-muted-foreground">{lang.level}</p>
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-0.5">
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        className="hover:bg-accent hover:text-accent-foreground"
+                        onClick={() => setEditingId(lang.id)}
+                      >
+                        <Pencil className="size-4" />
+                      </Button>
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        className="hover:bg-destructive/10"
+                        onClick={() => {
+                          if (confirm("¿Eliminar este idioma?")) {
+                            startTransition(() => deleteLanguage(lang.id));
+                          }
+                        }}
+                      >
+                        <Trash2 className="size-4 text-destructive" />
+                      </Button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </CardContent>
+          </Card>
+        </StaggerItem>
       ))}
 
-      {editingId === "new" ? (
-        <Card>
-          <CardContent className="py-4">
-            <LanguageForm onDone={() => setEditingId(null)} />
-          </CardContent>
-        </Card>
-      ) : (
-        <Button variant="outline" onClick={() => setEditingId("new")}>
-          <Plus className="size-4" /> Agregar idioma
-        </Button>
-      )}
-    </div>
+      <AnimatePresence mode="wait" initial={false}>
+        {editingId === "new" ? (
+          <motion.div
+            key="new-form"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.25, ease: EASE_OUT }}
+          >
+            <Card className="shadow-soft">
+              <CardContent className="py-4">
+                <LanguageForm onDone={() => setEditingId(null)} />
+              </CardContent>
+            </Card>
+          </motion.div>
+        ) : (
+          <motion.div key="add-button" exit={{ opacity: 0 }}>
+            <Button variant="outline" onClick={() => setEditingId("new")}>
+              <Plus className="size-4" /> Agregar idioma
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </Stagger>
   );
 }
 
