@@ -1,0 +1,139 @@
+// Prisma schema - AnderCV
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Hoja de vida principal (single-user: siempre existe una sola fila "main")
+model Profile {
+  id        String   @id @default("main")
+  fullName  String   @default("")
+  headline  String   @default("")
+  email     String   @default("")
+  phone     String   @default("")
+  location  String   @default("")
+  linkedin  String   @default("")
+  github    String   @default("")
+  website   String   @default("")
+  summary   String   @default("") @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  experiences     Experience[]
+  educations      Education[]
+  certifications  Certification[]
+  skillGroups     SkillGroup[]
+  languages       Language[]
+  jobApplications JobApplication[]
+}
+
+model Experience {
+  id        String   @id @default(cuid())
+  profileId String
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  company   String
+  role      String
+  location  String   @default("")
+  startDate String // ej. "Julio 2025"
+  endDate   String   @default("") // vacio + current=true => "Actualidad"
+  current   Boolean  @default(false)
+  bullets   String[] @default([])
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([profileId])
+}
+
+model Education {
+  id          String   @id @default(cuid())
+  profileId   String
+  profile     Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  institution String
+  degree      String
+  location    String   @default("")
+  startYear   String   @default("")
+  endYear     String   @default("") // vacio + inProgress=true => "En curso"
+  inProgress  Boolean  @default(false)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([profileId])
+}
+
+model Certification {
+  id        String   @id @default(cuid())
+  profileId String
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  name      String
+  issuer    String   @default("")
+  year      String   @default("")
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([profileId])
+}
+
+/// Agrupa habilidades por categoria, ej: "Lenguajes de Programacion" -> [Java, TypeScript, ...]
+model SkillGroup {
+  id        String   @id @default(cuid())
+  profileId String
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  category  String
+  items     String[] @default([])
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([profileId])
+}
+
+model Language {
+  id        String   @id @default(cuid())
+  profileId String
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  name      String
+  level     String   @default("")
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([profileId])
+}
+
+/// Una oferta de empleo pegada por el usuario, con sus versiones de CV adaptadas por IA
+model JobApplication {
+  id          String   @id @default(cuid())
+  profileId   String
+  profile     Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title       String // ej. "Backend Developer - Mercado Libre"
+  company     String   @default("")
+  sourceUrl   String   @default("")
+  description String   @db.Text
+  createdAt   DateTime @default(now())
+
+  tailoredResumes TailoredResume[]
+
+  @@index([profileId])
+}
+
+/// Snapshot de CV adaptado por IA a una oferta especifica. content guarda la estructura completa
+/// (summary, experiencias reescritas, skills priorizadas, keywords ATS) para poder exportarlo tal cual.
+model TailoredResume {
+  id               String         @id @default(cuid())
+  jobApplicationId String
+  jobApplication   JobApplication @relation(fields: [jobApplicationId], references: [id], onDelete: Cascade)
+  model            String   @default("")
+  atsScore         Int      @default(0)
+  content          Json
+  createdAt        DateTime @default(now())
+
+  @@index([jobApplicationId])
+}
