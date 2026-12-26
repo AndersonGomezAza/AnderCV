@@ -46,7 +46,7 @@ export function ScoreGauge({ value, size = 56 }: { value: number; size?: number 
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         />
       </svg>
-      <div className={cn("absolute inset-0 flex items-center justify-center text-sm font-semibold tabular-nums", tone)}>
+      <div className={cn("absolute inset-0 flex items-center justify-center font-mono text-sm font-semibold tabular-nums", tone)}>
         {clamped}
       </div>
     </div>

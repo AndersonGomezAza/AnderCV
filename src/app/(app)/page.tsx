@@ -77,7 +77,7 @@ export default async function DashboardPage() {
               <Card className="group shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:shadow-soft-lg">
                 <CardContent className="flex items-start justify-between py-5">
                   <div>
-                    <p className="text-3xl font-semibold tabular-nums">{s.value}</p>
+                    <p className="font-mono text-3xl font-semibold tabular-nums">{s.value}</p>
                     <p className="text-sm text-muted-foreground">{s.label}</p>
                   </div>
                   <div className="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground transition-transform duration-200 group-hover:scale-110">
