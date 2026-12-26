@@ -119,6 +119,23 @@ function buildDocument(data: ResumeData) {
     }
   }
 
+  if (data.skillGroups.length) {
+    sectionTitle("Habilidades Tecnicas");
+    for (const group of data.skillGroups) {
+      children.push(
+        new Paragraph({
+          spacing: { before: 100 },
+          children: [new TextRun({ text: group.category, bold: true })],
+        })
+      );
+      for (const item of group.items) {
+        children.push(
+          new Paragraph({ bullet: { level: 0 }, children: [new TextRun({ text: item })] })
+        );
+      }
+    }
+  }
+
   if (data.certifications.length) {
     sectionTitle("Certificaciones");
     for (const cert of data.certifications) {
@@ -129,31 +146,16 @@ function buildDocument(data: ResumeData) {
     }
   }
 
-  if (data.skillGroups.length) {
-    sectionTitle("Habilidades Tecnicas");
-    for (const group of data.skillGroups) {
+  if (data.languages.length) {
+    sectionTitle("Idiomas");
+    for (const lang of data.languages) {
       children.push(
         new Paragraph({
-          children: [
-            new TextRun({ text: `${group.category}: `, bold: true }),
-            new TextRun({ text: group.items.join(", ") }),
-          ],
+          bullet: { level: 0 },
+          children: [new TextRun({ text: `${lang.name} (${lang.level})` })],
         })
       );
     }
-  }
-
-  if (data.languages.length) {
-    sectionTitle("Idiomas");
-    children.push(
-      new Paragraph({
-        children: [
-          new TextRun({
-            text: data.languages.map((l) => `${l.name} (${l.level})`).join(" | "),
-          }),
-        ],
-      })
-    );
   }
 
   return new Document({

@@ -39,6 +39,12 @@ const styles = StyleSheet.create({
     fontFamily: "Helvetica-Bold",
     fontSize: 10.5,
   },
+  skillCategory: {
+    fontFamily: "Helvetica-Bold",
+    fontSize: 10,
+    marginTop: 6,
+    marginBottom: 2,
+  },
   entryMeta: {
     fontSize: 9.5,
     marginBottom: 3,
@@ -123,6 +129,22 @@ export function AtsResumeTemplate({ data }: { data: ResumeData }) {
           </>
         )}
 
+        {data.skillGroups.length > 0 && (
+          <>
+            <Text style={styles.sectionTitle}>Habilidades Tecnicas</Text>
+            {data.skillGroups.map((g, i) => (
+              <View key={i} wrap={false}>
+                <Text style={styles.skillCategory}>{g.category}</Text>
+                {g.items.map((item, j) => (
+                  <Text key={j} style={styles.bulletLine}>
+                    - {item}
+                  </Text>
+                ))}
+              </View>
+            ))}
+          </>
+        )}
+
         {data.certifications.length > 0 && (
           <>
             <Text style={styles.sectionTitle}>Certificaciones</Text>
@@ -136,23 +158,14 @@ export function AtsResumeTemplate({ data }: { data: ResumeData }) {
           </>
         )}
 
-        {data.skillGroups.length > 0 && (
-          <>
-            <Text style={styles.sectionTitle}>Habilidades Tecnicas</Text>
-            {data.skillGroups.map((g, i) => (
-              <Text key={i} style={styles.paragraph}>
-                {g.category}: {g.items.join(", ")}
-              </Text>
-            ))}
-          </>
-        )}
-
         {data.languages.length > 0 && (
           <>
             <Text style={styles.sectionTitle}>Idiomas</Text>
-            <Text style={styles.paragraph}>
-              {data.languages.map((l) => `${l.name} (${l.level})`).join(" | ")}
-            </Text>
+            {data.languages.map((l, i) => (
+              <Text key={i} style={styles.bulletLine}>
+                - {l.name} ({l.level})
+              </Text>
+            ))}
           </>
         )}
       </Page>
