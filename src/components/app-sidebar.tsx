@@ -25,12 +25,12 @@ export function AppSidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="flex h-full w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar">
+    <aside className="glass-surface relative flex h-full w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar">
       <div className="flex items-center gap-2.5 px-5 py-6">
-        <div className="relative flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-soft">
+        <div className="glow-primary relative flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
           <Sparkles className="size-4.5" strokeWidth={2.25} />
         </div>
-        <span className="text-lg font-semibold tracking-tight">AnderCV</span>
+        <span className="text-lg font-semibold tracking-tight text-glow">AnderCV</span>
       </div>
 
       <nav className="flex-1 space-y-1 px-3">
@@ -52,7 +52,7 @@ export function AppSidebar() {
               {active && (
                 <motion.span
                   layoutId="nav-active-pill"
-                  className="absolute inset-0 rounded-lg bg-primary shadow-soft"
+                  className="glow-primary absolute inset-0 rounded-lg bg-primary"
                   transition={{ type: "spring", stiffness: 420, damping: 34 }}
                 />
               )}
