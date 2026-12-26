@@ -10,9 +10,9 @@ import {
   Briefcase,
   FolderDown,
   LogOut,
-  Sparkles,
 } from "lucide-react";
 import { logout } from "@/app/actions/auth";
+import { LogoOrb } from "@/components/three/logo-orb";
 
 const NAV_ITEMS = [
   { href: "/", label: "Resumen", icon: LayoutDashboard },
@@ -27,9 +27,7 @@ export function AppSidebar() {
   return (
     <aside className="glass-surface relative flex h-full w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar">
       <div className="flex items-center gap-2.5 px-5 py-6">
-        <div className="glow-primary relative flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-          <Sparkles className="size-4.5" strokeWidth={2.25} />
-        </div>
+        <LogoOrb className="glow-primary size-9 shrink-0 overflow-hidden rounded-xl" />
         <span className="text-lg font-semibold tracking-tight text-glow">AnderCV</span>
       </div>
 

@@ -1,5 +1,6 @@
 import { Sparkles } from "lucide-react";
 import { FadeIn } from "@/components/motion";
+import { NetworkBackground } from "@/components/three/network-background";
 import { LoginForm } from "./login-form";
 
 export default async function LoginPage({
@@ -12,6 +13,7 @@ export default async function LoginPage({
 
   return (
     <div className="bg-aurora relative flex min-h-screen items-center justify-center overflow-hidden bg-background p-4">
+      <NetworkBackground className="pointer-events-none absolute inset-0 opacity-50" />
       <div className="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_60%_55%_at_50%_45%,black,transparent_75%)]" />
       <div className="bg-grain pointer-events-none absolute inset-0 opacity-[0.03]" />
 
