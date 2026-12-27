@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, type Variants } from "framer-motion";
+import { useEffect, useState } from "react";
+import { animate, motion, type Variants } from "framer-motion";
 
 export const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
@@ -68,4 +69,19 @@ export function StaggerItem({
       {children}
     </motion.div>
   );
+}
+
+export function CountUp({ value, className }: { value: number; className?: string }) {
+  const [display, setDisplay] = useState(0);
+
+  useEffect(() => {
+    const controls = animate(0, value, {
+      duration: 0.8,
+      ease: EASE_OUT,
+      onUpdate: (v) => setDisplay(Math.round(v)),
+    });
+    return () => controls.stop();
+  }, [value]);
+
+  return <span className={className}>{display}</span>;
 }
