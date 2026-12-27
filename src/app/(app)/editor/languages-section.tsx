@@ -42,7 +42,7 @@ export function LanguagesSection({ languages }: { languages: Language[] }) {
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.2, ease: EASE_OUT }}
-                    className="flex items-center justify-between gap-4"
+                    className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
                   >
                     <div className="flex items-center gap-3">
                       <span className="flex size-8 items-center justify-center rounded-lg bg-accent text-accent-foreground">
