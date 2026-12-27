@@ -44,3 +44,6 @@ next-env.d.ts
 
 # CV original en PDF (datos personales, no debe quedar en el historial de git)
 /reference
+
+.vercel
+.env*
